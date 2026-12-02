@@ -561,7 +561,7 @@ const football = {
   samples: {
     e1: { category: 'entry', name: 'אימון היכרות ובדיקת יכולות (45 דק׳)', description: 'אימון אחד, ובסופו 3 דברים שהילד צריך לשפר', price: 150, costMode: 'hours', hours: 1 },
     b1: { category: 'bridge', name: 'מחנה חופשה: 4 בקרים', description: 'ארבעה בקרים של טכניקה ומשחק, בקבוצות לפי גיל', price: 890, costMode: 'hours', hours: 3, materials: 80 },
-    p1: { category: 'premium', name: 'השחקן הבא: 12 אימונים אישיים', description: '3 חודשים, אימון אישי בשבוע, ניתוח וידאו ותוכנית תרגול לבית', price: 2400, costMode: 'hours', hours: 12 },
+    p1: { category: 'premium', name: 'השחקן הבא: 12 אימונים אישיים', description: '3 חודשים, אימון אישי בשבוע, ניתוח וידאו ותוכנית תרגול לבית', price: 2700, costMode: 'hours', hours: 12 },
     r1: { category: 'recurring', name: 'קבוצת טכניקה שבועית (עד 6 ילדים)', description: 'אימון בשבוע בקבוצה קטנה לפי גיל, תשלום חודשי', price: 320, costMode: 'hours', hours: 1 },
   },
   anchor: {
