@@ -2,6 +2,7 @@
 // product spec, plus demo scenarios that exercise the dynamic funnel.
 import { html, Icon, cx } from './lib.js';
 import { SCENARIOS } from './data.js';
+import { BIZ, BUSINESS_TYPES } from './business.js';
 
 const NOTES = [
   {
@@ -53,6 +54,15 @@ const NOTES = [
   },
 ];
 
+// One step for every business: what changes is the content, not the screens.
+const PACKS_NOTES = [
+  'המסכים, השאלות, הקטגוריות, התמחור והמשפך זהים לכל עסק. מה שמשתנה לפי תחום העסק הוא תוכן בלבד: "חבילת תחום" (app/business.js).',
+  'בחבילה: הצורות לכל סוג (4 אריחים, הראשון מומלץ), הצעות לשם, השאלות של "מה הלקוח מקבל" עם האפשרויות וברירות המחדל לכל צורה, השלבים, הצעות הסל (כלליות וסביב המוצר המרכזי), טווחי מחיר שוק, שווי שעה התחלתי, הטיפים של מסך 1, ושם העלות הנוספת (חומרים, חלקים, חומרי גלם).',
+  'בשירות, שתי שאלות קבועות בכל חבילה: כמה פעמים (sessions) וכמה זמן כל פעם (length). מהן מחושבות שעות העבודה. התוויות משתנות: מפגשים אצל יועץ, הגעות אצל מנעולן.',
+  'בתמחור, לעלות בשעות אפשר להוסיף סכום קבוע (+ חלקים / + חומרים): עלות = שעות × שווי שעה + חומרים. בלי זה מנעולן, ספר או קונדיטורית לא יכולים לחשב רווח אמיתי.',
+  'במערכת: תבנית לכל משפחת עסקים (ייעוץ ואימון, טיפול ובריאות, יופי, בעלי מקצוע ושירותי בית, אוכל, קמעונאות, הדרכה, יצירה ואירועים), נבחרת לפי תחום העסק מאפיון העסק. קריאת AI אחת בכניסה לשלב מתאימה אותה לעסק עצמו ומחזירה את אותו מבנה. בלי התאמה: חבילה כללית.',
+];
+
 const BACKEND = [
   'בסיום השלב, כל נתוני הסל (שם, קטגוריה, מחיר מכירה, עלות) נכנסים אוטומטית לעמוד "כספים". משם אפשר לערוך מוצרים ולהוסיף חדשים.',
   'בניהול הלקוחות: "הוספת פריט לעסקה" פותח רשימה עם המוצרים. המערכת מחשבת את הרווח לעסקה ומזינה אותו לתחזית התזרים.',
@@ -70,10 +80,12 @@ const SCHEMA = `product = {
   cost_mode: 'fixed' | 'hours',
   cost: number | null,        // cost_mode = fixed
   hours: number | null,       // cost_mode = hours
+  materials: number | null,   // cost_mode = hours: חלקים / חומרים בשקלים
   hourly_rate: number | null,
-  source: 'ai' | 'manual'
+  source: 'ai' | 'manual' | 'anchor'
 }
 product_step = {
+  business_type: string,      // חבילת התחום, לפי תחום העסק
   raw: { domain, problem, x_factor, delivery },
   products: product[],
   completed_at: timestamp
@@ -96,6 +108,22 @@ export function DevPanel({ open, onClose, screen, onScenario, onOpening }) {
         <h3 class="mb-1 font-bold text-brand-900">מסך הפתיחה</h3>
         <p class="mb-2 text-[12px] text-slate-600">מוצג רק בכניסה הראשונה לשלב. "המשך מכאן" מדף הבית (?from=home) מדלג עליו.</p>
         <button type="button" onClick=${onOpening} class="rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-start text-[12px] font-semibold text-brand-800 hover:bg-brand-100 cursor-pointer">להציג שוב את מסך הפתיחה</button>
+      </section>
+      <section class="mb-4 rounded-xl border border-dashed border-brand-300 bg-brand-50/60 p-3">
+        <h3 class="mb-1 font-bold text-brand-900">סוג העסק</h3>
+        <p class="mb-2 text-[12px] text-slate-600">אותו שלב, תוכן לפי התחום. במערכת זה נקבע לפי תחום העסק מהשלבים הקודמים (?biz=).</p>
+        <div class="flex flex-col gap-1.5">
+          ${BUSINESS_TYPES.map(
+            (b) => html`<a
+              key=${b.id}
+              href=${`${location.pathname}?biz=${b.id}&from=home`}
+              aria-current=${b.id === BIZ.id ? 'true' : null}
+              class=${cx('rounded-lg border px-3 py-1.5 text-start text-[12px] font-semibold', b.id === BIZ.id ? 'border-brand-600 bg-brand-600 text-white' : 'border-brand-200 bg-white text-brand-800 hover:bg-brand-100')}
+            >
+              ${b.label}
+            </a>`,
+          )}
+        </div>
       </section>
       <section class="mb-5 rounded-xl border border-dashed border-brand-300 bg-brand-50/60 p-3">
         <h3 class="mb-2 font-bold text-brand-900">תרחישי משפך לבדיקה</h3>
@@ -122,6 +150,11 @@ export function DevPanel({ open, onClose, screen, onScenario, onOpening }) {
           <ul class="list-disc ps-4 space-y-1">${n.items.map((t) => html`<li>${t}</li>`)}</ul>
         </section>`,
       )}
+
+      <section class="mb-4 p-3">
+        <h3 class="mb-1.5 font-bold text-slate-900">התאמה לסוג העסק</h3>
+        <ul class="list-disc ps-4 space-y-1">${PACKS_NOTES.map((t) => html`<li>${t}</li>`)}</ul>
+      </section>
 
       <section class="mb-4 p-3">
         <h3 class="mb-1.5 font-bold text-slate-900">חיבור למערכת (חובה)</h3>

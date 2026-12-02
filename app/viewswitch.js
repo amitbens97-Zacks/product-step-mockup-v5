@@ -8,6 +8,9 @@ import { html, useState, useEffect, useRef, Icon, cx } from './lib.js';
 import { Logo } from './components.js';
 
 export const EMBED = new URLSearchParams(location.search).has('embed');
+// The business type travels into the phone frame.
+const BIZ_PARAM = new URLSearchParams(location.search).get('biz') || new URLSearchParams(location.search).get('demo');
+const BIZ_QS = BIZ_PARAM ? `&biz=${encodeURIComponent(BIZ_PARAM)}` : '';
 
 const VIEW_KEY = 'flowbiz-v5-view';
 const HANDOFF_KEY = 'flowbiz-v5-handoff';
@@ -118,7 +121,7 @@ export function PhonePreview({ onSwitch }) {
           <div class="absolute left-1/2 top-[22px] z-10 h-[26px] w-[110px] -translate-x-1/2 rounded-full bg-black/85" aria-hidden="true"></div>
           <iframe
             ref=${frame}
-            src=${`${location.pathname}?embed=1`}
+            src=${`${location.pathname}?embed=1${BIZ_QS}`}
             title="תצוגת מובייל"
             class="block h-full w-full rounded-[40px] border-0 bg-canvas"
           ></iframe>

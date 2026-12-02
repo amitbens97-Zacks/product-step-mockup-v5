@@ -5,6 +5,7 @@ import { html, useState, useEffect, useRef, Icon, cx, money, pct, parseNum, prof
 import { Panel, Dots, Button } from '../components.js';
 import { CATEGORIES, CATEGORY_ORDER, DEFAULT_HOURLY_RATE } from '../data.js';
 import { CAT_STYLE } from '../theme.js';
+import { BIZ } from '../business.js';
 
 const COLS = 'md:grid-cols-[minmax(0,1fr)_112px_138px_96px]';
 
@@ -36,6 +37,16 @@ function NumBox({ value, onInput, label, unit, step = 1, onUnit }) {
         </button>`
       : html`<span class="shrink-0 text-[14px] text-faint">${unit}</span>`}
   </label>`;
+}
+
+// Work hours can carry materials on top (parts, ingredients), named for the business.
+function Materials({ value, onInput }) {
+  const [open, setOpen] = useState(value != null);
+  if (!open)
+    return html`<button type="button" onClick=${() => setOpen(true)} class="mt-1 inline-flex items-center gap-1 text-[12px] font-bold text-brand-600 hover:underline cursor-pointer">
+      <${Icon} name="plus" size=${12} />${BIZ.materials}
+    </button>`;
+  return html`<div class="mt-1.5"><${NumBox} label=${BIZ.materials} unit=${`₪ ${BIZ.materials}`} value=${value} onInput=${onInput} /></div>`;
 }
 
 function MarketChip({ price }) {
@@ -94,6 +105,7 @@ function Row({ product, update, hourlyRate }) {
         onInput=${(v) => set(byHours ? { hours: v } : { cost: v })}
         onUnit=${() => set({ costMode: byHours ? 'fixed' : 'hours' })}
       />
+      ${byHours && html`<${Materials} value=${product.materials} onInput=${(v) => set({ materials: v })} />`}
     </div>
     <div class="col-span-2 flex items-center justify-between md:col-span-1 md:justify-start">
       <p class="text-[12px] font-semibold text-muted md:hidden">נשאר לך</p>

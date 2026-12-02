@@ -7,100 +7,23 @@ import { html, useState, Icon, cx } from '../lib.js';
 import { Panel, Button, IconBtn, FilledBy } from '../components.js';
 import { CATEGORIES, CATEGORY_ORDER, DEFAULT_HOURLY_RATE } from '../data.js';
 import { CAT_STYLE } from '../theme.js';
+import { BIZ } from '../business.js';
 
 export const ANCHOR_QUESTIONS = 5;
 
+// What changes from business to business (forms, names, what the customer gets, steps,
+// suggestions) comes from the business pack; the questions themselves are the same.
+const { formats: FORMATS, names: NAMES, attrs: ATTRS, defaults: DEFAULTS, steps: STEPS, other: OTHER, otherNames } = BIZ.anchor;
+
 const KINDS = [
-  { id: 'service', label: 'שירות', sub: 'ליווי, ייעוץ, טיפול, סדנה', icon: 'handshake' },
-  { id: 'product', label: 'מוצר', sub: 'קורס, ערכה, מוצר פיזי או דיגיטלי', icon: 'package' },
+  { id: 'service', label: 'שירות', sub: BIZ.anchor.kinds.service, icon: 'handshake' },
+  { id: 'product', label: 'מוצר', sub: BIZ.anchor.kinds.product, icon: 'package' },
 ];
-
-// Forms per kind, ordered for this business (the first is the recommendation).
-const FORMATS = {
-  service: [
-    { id: 'one', label: 'ליווי אישי 1:1', sub: 'פגישות קבועות לאורך זמן' },
-    { id: 'group', label: 'תוכנית קבוצתית', sub: 'כמה לקוחות יחד' },
-    { id: 'workshop', label: 'סדנה', sub: 'מפגש אחד מרוכז' },
-    { id: 'consult', label: 'ייעוץ חד-פעמי', sub: 'פגישה אחת ותוכנית' },
-  ],
-  product: [
-    { id: 'course', label: 'קורס דיגיטלי', sub: 'שיעורים מוקלטים' },
-    { id: 'kit', label: 'ערכה ותבניות', sub: 'קבצים מוכנים לשימוש' },
-    { id: 'physical', label: 'מוצר פיזי', sub: 'נשלח ללקוח' },
-    { id: 'club', label: 'מנוי לתוכן', sub: 'תוכן חדש כל חודש' },
-  ],
-};
-
-const NAMES = {
-  one: ['תוכנית ליווי 90 יום 1:1', 'שיטת 90 הימים: ליווי אישי', 'מערך שיווק שעובד ב-90 יום'],
-  group: ['קבוצת 90 הימים', 'מאסטרמיינד שיווק לעסקים קטנים', 'תוכנית קבוצתית: שיווק שעובד'],
-  workshop: ['סדנת אסטרטגיה: 90 יום קדימה', 'יום עבודה: תוכנית שיווק כתובה', 'סדנת שיווק דיגיטלי מעשית'],
-  consult: ['פגישת אסטרטגיה ממוקדת', 'ייעוץ שיווק: שעה אחת, תוכנית אחת', 'בדיקת מערך השיווק'],
-  course: ['קורס שיווק דיגיטלי לעסקים קטנים', 'שיטת 90 הימים: הקורס', 'שיווק שעובד: קורס מעשי'],
-  kit: ['ערכת תוכן ל-90 יום', 'תבניות שיווק מוכנות', 'ערכת קמפיין ראשון'],
-  physical: ['פלנר שיווק ל-90 יום', 'ערכת תכנון שיווק', 'מחברת השיווק של העסק'],
-  club: ['מועדון שיווק חודשי', 'תוכן שיווקי מוכן כל חודש', 'מנוי תבניות לעסקים'],
-};
-
-// What the customer gets: fixed questions per kind, answered with a tap. "multi" rows take
-// several answers ("only" answers clear the rest); every row also takes a value of its own.
-const ATTRS = {
-  service: [
-    { key: 'duration', label: 'לכמה זמן?', opts: ['יום אחד', 'חודש', '3 חודשים', '6 חודשים'] },
-    { key: 'sessions', label: 'כמה מפגשים?', opts: ['1', '4', '8', '12', '24'] },
-    { key: 'length', label: 'כמה זמן כל מפגש?', opts: ['45 דקות', '60 דקות', '90 דקות', '3 שעות'] },
-    { key: 'where', label: 'איפה?', opts: ['זום', 'פרונטלי', 'טלפון'], multi: true },
-    { key: 'who', label: 'עם מי?', opts: ['אישי', 'קבוצה קטנה', 'צוות של לקוח'], multi: true },
-    { key: 'extras', label: 'מה עוד כלול?', opts: ['זמינות ב-WhatsApp', 'חומרי עבודה', 'הקלטות המפגשים', 'תבניות מוכנות'], multi: true },
-  ],
-  product: [
-    { key: 'units', label: 'כמה יחידות?', opts: ['5', '10', '20', '30'] },
-    { key: 'media', label: 'באיזו צורה?', opts: ['וידאו', 'PDF', 'הקלטות קול', 'תבניות'], multi: true },
-    { key: 'access', label: 'לכמה זמן גישה?', opts: ['3 חודשים', 'שנה', 'לתמיד'] },
-    { key: 'support', label: 'עם ליווי?', opts: ['בלי', 'קבוצת WhatsApp', 'מפגש חודשי', 'מענה במייל'], multi: true, only: ['בלי'] },
-    { key: 'extras', label: 'מה עוד כלול?', opts: ['תעודה בסיום', 'עדכונים חינם', 'בונוס: שיחת ייעוץ'], multi: true },
-  ],
-};
-
-const DEFAULTS = {
-  one: { duration: '3 חודשים', sessions: '12', length: '60 דקות', where: ['זום', 'פרונטלי'], who: ['אישי'], extras: ['זמינות ב-WhatsApp', 'חומרי עבודה'] },
-  group: { duration: '3 חודשים', sessions: '8', length: '90 דקות', where: ['זום'], who: ['קבוצה קטנה'], extras: ['הקלטות המפגשים'] },
-  workshop: { duration: 'יום אחד', sessions: '1', length: '3 שעות', where: ['פרונטלי'], who: ['קבוצה קטנה'], extras: ['חומרי עבודה'] },
-  consult: { duration: 'יום אחד', sessions: '1', length: '90 דקות', where: ['זום'], who: ['אישי'], extras: ['תבניות מוכנות'] },
-  course: { units: '10', media: ['וידאו', 'PDF'], access: 'לתמיד', support: ['קבוצת WhatsApp'], extras: ['עדכונים חינם'] },
-  kit: { units: '20', media: ['תבניות', 'PDF'], access: 'לתמיד', support: ['בלי'], extras: [] },
-  physical: { units: '5', media: ['PDF'], access: 'לתמיד', support: ['בלי'], extras: [] },
-  club: { units: '5', media: ['וידאו', 'תבניות'], access: 'שנה', support: ['מפגש חודשי'], extras: [] },
-};
 
 const show = (v) => (Array.isArray(v) ? v.join(' · ') : v);
 const has = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
 // An input that opens on a tap takes the focus once (autofocus only works on page load).
 const focusOnce = (el) => el && !el.dataset.focused && ((el.dataset.focused = '1'), setTimeout(() => el.focus()));
-
-const STEPS = {
-  one: ['פגישת אבחון ומיפוי', 'אסטרטגיה כתובה ל-90 יום', 'הקמת הקמפיינים והתוכן', 'בקרה ושיפור כל שבועיים', 'סיכום ותוכנית להמשך'],
-  group: ['מפגש פתיחה ומיפוי לכל משתתף', 'בניית האסטרטגיה בקבוצה', 'משימות שבועיות ובדיקה', 'מפגש סיכום ותוכנית אישית'],
-  workshop: ['מיפוי המצב היום', 'בניית התוכנית יחד', 'תוכנית כתובה ל-90 יום'],
-  consult: ['שאלון קצר לפני הפגישה', 'פגישת אסטרטגיה', 'סיכום והמלצות בכתב'],
-  course: ['למי מוכרים, ובמה', 'בניית המסר', 'קמפיין ראשון', 'מדידה ושיפור'],
-  kit: ['הורדת הערכה', 'התאמת התבניות לעסק', 'פרסום ראשון'],
-  physical: ['קבלת הערכה', 'תכנון החודש הראשון', 'מעקב ושיפור'],
-  club: ['הצטרפות', 'תוכן חדש בתחילת כל חודש', 'מפגש שאלות ותשובות'],
-};
-
-// A form typed in by hand ("צורה אחרת"): plain defaults per kind, to adjust in questions 4 and 5.
-const OTHER = {
-  service: {
-    attrs: { duration: 'חודש', sessions: '4', length: '60 דקות', where: ['זום'], who: ['אישי'], extras: [] },
-    steps: ['שיחת היכרות ותיאום ציפיות', 'העבודה עצמה', 'סיכום ומה הלאה'],
-  },
-  product: {
-    attrs: { units: '10', media: ['PDF'], access: 'לתמיד', support: ['בלי'], extras: [] },
-    steps: ['קבלת המוצר', 'שימוש ראשון', 'תוצאה ראשונה'],
-  },
-};
-const otherNames = (label) => [`${label} לעסקים קטנים`, `${label}: שיטת 90 הימים`, `${label} למתחילים`];
 
 const MIN_STEPS = 3;
 const MAX_STEPS = 5;
@@ -124,24 +47,27 @@ function formatSeed(a, id) {
   return { format: id, attrs: { ...base.attrs }, steps: [...base.steps], filled: { attrs: true, steps: true } };
 }
 
+// "60 דקות", "3 שעות", "שעה", "שעתיים" (also values typed in by hand) in minutes.
+function minutesOf(len = '') {
+  if (len.includes('שעתיים')) return 120;
+  const n = parseFloat(len);
+  if (len.includes('שע')) return (n || 1) * 60 + (len.includes('וחצי') ? 30 : 0);
+  return n || 0;
+}
+
 // Work hours for a service: sessions x session length. A product has a fixed cost instead.
 export function anchorHours(a) {
   if (a.kind !== 'service') return null;
   const n = Number(a.attrs.sessions) || 0;
-  const len = a.attrs.length;
-  const mins = len === '3 שעות' ? 180 : parseInt(len, 10) || 0;
+  const mins = minutesOf(a.attrs.length);
   return n && mins ? Math.round(((n * mins) / 60) * 10) / 10 : null;
 }
 
 export function anchorSummary(a) {
   const f = anchorFormat(a);
   if (!f) return '';
-  const at = a.attrs;
-  const bits =
-    a.kind === 'service'
-      ? [at.sessions && `${at.sessions === '1' ? 'מפגש אחד' : `${at.sessions} מפגשים`}${at.length ? ` של ${at.length}` : ''}`, at.duration && at.duration !== 'יום אחד' && `לאורך ${at.duration}`, Array.isArray(at.where) ? at.where.join(' + ') : at.where]
-      : [at.units && `${at.units} יחידות`, Array.isArray(at.media) ? at.media.join(' + ') : at.media, at.access && `גישה ${at.access === 'לתמיד' ? 'לתמיד' : `ל${at.access}`}`];
-  return [f.label, ...bits.filter(Boolean)].join(' · ');
+  const bits = BIZ.anchor.summary[a.kind](a.attrs);
+  return [f.label, ...bits.filter((b) => has(b))].join(' · ');
 }
 
 // The anchor as a basket product (price is kept when it already has one).
@@ -155,6 +81,7 @@ export function anchorProduct(a, existing) {
     costMode: a.kind === 'service' ? 'hours' : 'fixed',
     hours: anchorHours(a),
     cost: existing?.cost ?? null,
+    materials: existing?.materials ?? null,
     hourlyRate: existing?.hourlyRate ?? DEFAULT_HOURLY_RATE,
     source: 'anchor',
   };
@@ -163,13 +90,8 @@ export function anchorProduct(a, existing) {
 // Basket suggestions built around the anchor, one per other category.
 export function anchorSuggestions(a) {
   if (!a?.name?.trim()) return {};
-  const n = a.name.trim();
-  const out = {
-    entry: { id: 'a-entry', name: 'שיחת היכרות של 30 דקות', description: `שיחה חינמית לפני ההחלטה על ${n}` },
-    bridge: { id: 'a-bridge', name: `סדנה של 3 שעות: טעימה מ${n}`, description: 'ניצחון מהיר שמכין את הדרך לשירות המלא' },
-    premium: { id: 'a-premium', name: `${n} בליווי צמוד`, description: 'אותו תהליך, עם זמינות גבוהה יותר' },
-    recurring: { id: 'a-recurring', name: `ליווי המשך חודשי אחרי ${n}`, description: 'מפגש בחודש ובקרה שוטפת למי שסיים' },
-  };
+  const around = BIZ.anchor.around(a.name.trim());
+  const out = Object.fromEntries(Object.entries(around).map(([c, s]) => [c, { id: `a-${c}`, ...s }]));
   delete out[a.tier];
   return out;
 }
@@ -272,7 +194,7 @@ function OtherFormat({ kind, onAdd }) {
     <input
       ref=${focusOnce}
       value=${text}
-      placeholder=${kind === 'product' ? 'לדוגמה: אפליקציה, ספר, כרטיס לאירוע' : 'לדוגמה: ריטריט, הרצאה, טיפול זוגי'}
+      placeholder=${BIZ.anchor.otherPlaceholder[kind]}
       aria-label="צורה אחרת"
       onInput=${(e) => setText(e.target.value)}
       onKeyDown=${(e) => {
@@ -315,7 +237,7 @@ export function AnchorScreen({ anchor: a, set, q, pick }) {
     return html`<div class="flex max-w-2xl flex-col gap-3">
       <label class="fb-field-big flex items-center">
         <span class="sr-only">${`השם של ${what}`}</span>
-        <input autofocus value=${a.name} onInput=${(e) => set({ name: e.target.value })} placeholder="לדוגמה: תוכנית ליווי 90 יום" class="w-full bg-transparent text-[20px] font-bold text-ink outline-none placeholder:text-faint" />
+        <input autofocus value=${a.name} onInput=${(e) => set({ name: e.target.value })} placeholder=${BIZ.anchor.namePlaceholder} class="w-full bg-transparent text-[20px] font-bold text-ink outline-none placeholder:text-faint" />
       </label>
       <div class="fb-sugg !gap-2 !p-3.5">
         <p class="fb-sugg-title"><${Icon} name="pencil" size=${16} class="text-brand-600" /> הצעות הכריש</p>

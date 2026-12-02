@@ -1,6 +1,8 @@
 // Category styling in the flag palette, graded as the customer goes deeper:
 // note-blue -> sky -> flag blue -> ink. Hex values mirror the design-system tokens
 // (needed for SVG fills).
+import { BIZ } from './business.js';
+
 export const CAT_STYLE = {
   entry: {
     fill: '#dde9fc',
@@ -31,7 +33,7 @@ export const CAT_STYLE = {
 // The partner's opening message on each screen ("אנחנו" for what we do together,
 // neutral wording for the entrepreneur).
 export const PARTNER_MESSAGES = [
-  'אספתי את מה שכבר כתבת בשלבים הקודמים. דבר אחד בולט: השילוב של ניסיון ארגוני עם שיטת עבודה מובנית הוא היתרון הבלתי הוגן שלך, ועליו נבנה את המוצרים.',
+  BIZ.intro,
   'קודם נגדיר את המוצר שהעסק בנוי סביבו. אחר כך נבנה סביבו את שאר הסל. בכל שאלה כבר מילאתי את המקובל בתחום.',
   'המוצר המרכזי כבר בסל. הכנתי רעיונות סביבו בכל קטגוריה: מה מוביל אליו, ומה בא אחריו. אין חובה למלא את כולן.',
   'עכשיו נקבע מחיר לכל מוצר. אני אבדוק את מוצר הפרימיום מול השוק, ואסמן כל מוצר שלא משאיר מספיק רווח.',

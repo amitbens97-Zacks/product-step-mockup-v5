@@ -113,11 +113,12 @@ export const cx = (...parts) => parts.filter(Boolean).join(' ');
 
 export const parseNum = (v) => (v === '' || v == null ? null : Math.max(0, Number(v)));
 
-// Effective cost of a product: fixed amount or hours x hourly rate.
+// Effective cost of a product: fixed amount, or hours x hourly rate plus materials
+// (parts, ingredients: whatever the work uses up).
 export function productCost(p) {
   if (p.costMode === 'hours') {
     if (p.hours == null) return null;
-    return p.hours * (p.hourlyRate ?? 0);
+    return p.hours * (p.hourlyRate ?? 0) + (p.materials ?? 0);
   }
   return p.cost;
 }

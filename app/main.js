@@ -26,6 +26,7 @@ import { AnchorScreen, AnchorCard, ANCHOR_QUESTIONS, emptyAnchor, anchorProduct,
 import { Funnel, tiersOf } from './funnel.js';
 import { DevPanel } from './devnotes.js';
 import { RAW_FIELDS, STEP, PARTNER, scenarioProducts } from './data.js';
+import { BIZ } from './business.js';
 import { PARTNER_MESSAGES } from './theme.js';
 import { EMBED, IS_PHONE, readView, saveView, writeHandoff, takeHandoff, applyPhoneViewport, ViewToggle, PhonePreview } from './viewswitch.js';
 
@@ -67,7 +68,7 @@ const HEAD = [
 const STUCK = [
   'נתקעים? אפשר לאשר את מה שנראה נכון, ולדייק את השאר בהמשך. שום דבר לא ננעל.',
   'נתקעים? אפשר להתחיל ממה שכבר עושים היום ללקוחות, ולדייק אחר כך.',
-  'נתקעים? דוגמה מהשטח: יועצת עסקית התחילה משיחת אבחון חינם, והמשיכה לליווי של 3 חודשים.',
+  BIZ.stuck,
   'נתקעים? כלל אצבע: מחיר שמשאיר לפחות חצי ממנו כרווח. את מוצר הכניסה אפשר לתת בחינם.',
   'נתקעים? אפשר לסיים עכשיו. כל כרטיס נשאר פתוח לעריכה גם אחרי השלב.',
 ];
@@ -307,11 +308,7 @@ function App({ view, onViewChange }) {
 
   const loadScenario = (id, quiet) => {
     // The sample basket's premium program is the anchor, defined through its five questions.
-    const sample = {
-      kind: 'service', format: 'one', name: 'תוכנית ליווי 90 יום 1:1', tier: 'premium', filled: {},
-      attrs: { duration: '3 חודשים', sessions: '12', length: '60 דקות', where: ['זום', 'פרונטלי'], who: ['אישי'], extras: ['זמינות ב-WhatsApp', 'חומרי עבודה'] }, custom: {},
-      steps: ['פגישת אבחון ומיפוי', 'אסטרטגיה כתובה ל-90 יום', 'הקמת הקמפיינים והתוכן', 'בקרה ושיפור כל שבועיים', 'סיכום ותוכנית להמשך'],
-    };
+    const sample = { otherFormat: '', tier: 'premium', filled: {}, custom: {}, ...BIZ.anchor.sample };
     const list = scenarioProducts(id);
     const i = list.findIndex((p) => p.name === sample.name);
     if (i >= 0) list[i] = { ...anchorProduct(sample, list[i]), category: list[i].category };
